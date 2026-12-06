@@ -23,7 +23,8 @@ en [README-enunciado.md](README-enunciado.md).
 
 ## Demo
 
-Pendiente de publicar (ver [Despliegue](#despliegue)).
+**https://lenga-bonos.onrender.com** (Render gratis: si estuvo un rato sin
+visitas, la primera carga tarda cerca de un minuto en despertar).
 
 | Para entrar como | Email |
 |------------------|-------|

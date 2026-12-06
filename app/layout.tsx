@@ -11,7 +11,10 @@ const instrument = localFont({ src: "./fonts/instrument-sans-variable.woff2", va
 
 export const metadata: Metadata = {
   title: { default: "Lenga · Renta fija", template: "%s · Lenga" },
-  description: "Obligaciones negociables en dólares: licitaciones por tasa, screener, cartera con cobros programados y alertas.",
+  description: "Sitio de práctica (CodeCrypto Academy): obligaciones negociables inventadas, con dinero simulado. Licitaciones por tasa, screener, cartera y alertas.",
+  // Para verificar el sitio en Google Search Console (y pedir la revisión de
+  // Safe Browsing si lo marca por error): el código de la etiqueta <meta>.
+  ...(process.env.GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
