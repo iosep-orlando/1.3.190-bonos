@@ -1,0 +1,67 @@
+# CI: lint + tipos y tests con cobertura.
+#
+# El runner es de tipo shell (tag `cloudrun`): los comandos se ejecutan
+# directamente en la máquina del runner, que debe tener Node.js 22 o superior.
+# Por eso no hay `image` ni `services`. Los tests de Jest no necesitan
+# MongoDB, S3 ni un servidor de correo: la base es una imitación en memoria
+# (tests/helpers/memory-db.ts, con los índices únicos) y, sin S3_BUCKET, los
+# archivos van a esa misma base. Los de punta a punta (Playwright) necesitan
+# MongoDB y un navegador: se corren en local con `npm run test:e2e`.
+
+stages:
+  - lint
+  - test
+
+# Un solo pipeline por cambio: en una merge request corre el pipeline de la MR
+# y no además el de la rama.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  tags:
+    - cloudrun
+
+variables:
+  # Las cachés de GitLab solo pueden guardar rutas dentro del proyecto.
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+.node:
+  cache:
+    - key:
+        files:
+          - package-lock.json
+      paths:
+        - .npm/
+  before_script:
+    - node --version
+    - npm --version
+    - npm ci --prefer-offline --no-audit --no-fund
+
+lint:
+  extends: .node
+  stage: lint
+  script:
+    - npm run lint
+    - npm run typecheck
+
+test:
+  extends: .node
+  stage: test
+  script:
+    - npm run test:coverage -- --ci
+  # Porcentaje de líneas cubiertas, leído del resumen que imprime Jest.
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml

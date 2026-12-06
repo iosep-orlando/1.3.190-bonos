@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* Lenga, estilo «banca privada»: papel crema, verde bosque y un hilo de
+   latón. Dos familias con oficios distintos: Newsreader (serif editorial,
+   con tamaño óptico) para títulos y cifras importantes; Instrument Sans para
+   la interfaz, las tablas y los formularios, siempre con números tabulares.
+   El color de datos es escaso: verde para lo que entra o sube, terracota
+   para lo que baja; la calificación lleva su propio tono por tramo. */
+
+@theme inline {
+  --font-sans: var(--font-instrument);
+  --font-serif: var(--font-newsreader);
+  --color-bosque: #123c2f; /* marca, cabecera y botones */
+  --color-bosque-2: #1d5240;
+  --color-crema: #f3eee2; /* fondo de página */
+  --color-papel: #fbf9f3; /* superficies */
+  --color-tinta: #1c2420;
+  --color-muted: #676b61;
+  --color-line: #ddd4c0;
+  --color-laton: #9a7a3e; /* acentos finos: hilos, marcadores */
+  --color-sube: #2f7a55;
+  --color-baja: #a2412c;
+  --color-aviso: #8a5a12;
+  --color-error: #a2412c;
+}
+
+body {
+  font-feature-settings: "tnum";
+}
+
+/* Títulos en serif, sin mayúsculas forzadas. */
+.titulo {
+  font-family: var(--font-newsreader);
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  font-optical-sizing: auto;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Las cifras que importan (patrimonio, monto de la emisión) en serif. */
+.cifra {
+  font-family: var(--font-newsreader);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.etiqueta {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+/* La ficha técnica: término, línea de puntos y valor, como un term sheet. */
+.ficha > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+}
+.ficha dt {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.ficha dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ficha > div::after {
+  content: none;
+}
+.ficha .puntos {
+  flex: 1;
+  border-bottom: 1px dotted var(--color-line);
+  transform: translateY(-0.25rem);
+}
+
+/* El hilo de latón que separa secciones. */
+.hilo {
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-laton), transparent 70%);
+  opacity: 0.6;
+}
+
+@layer base {
+  :where(a, button, input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--color-laton);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

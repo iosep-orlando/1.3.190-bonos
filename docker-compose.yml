@@ -1,0 +1,47 @@
+# Desarrollo: MongoDB, MailHog y RustFS (almacenamiento compatible con S3).
+#
+#   docker compose up -d
+#
+# Si ya tenés alguno funcionando (por otro proyecto), levantá solo lo que
+# falta, por ejemplo: docker compose up -d rustfs
+#
+#   MongoDB   mongodb://localhost:27017
+#   MailHog   SMTP en el 1025; los correos se ven en http://localhost:8025
+#   RustFS    API S3 en http://localhost:9000; consola en http://localhost:9001
+#             (usuario y clave de desarrollo: lenga-dev / lenga-dev-secreto)
+#
+# El bucket "lenga-docs" se crea solo la primera vez que se sube un archivo.
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "${MAILHOG_SMTP_PORT:-1025}:1025"
+      - "${MAILHOG_UI_PORT:-8025}:8025"
+    restart: unless-stopped
+  rustfs:
+    image: rustfs/rustfs:latest
+    command: /data
+    ports:
+      - "${RUSTFS_API_PORT:-9000}:9000"
+      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"
+    environment:
+      # Solo para desarrollo local: en la demo el bucket tiene sus propias claves.
+      RUSTFS_ACCESS_KEY: lenga-dev
+      RUSTFS_SECRET_KEY: lenga-dev-secreto
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - rustfs-data:/data
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  rustfs-data:

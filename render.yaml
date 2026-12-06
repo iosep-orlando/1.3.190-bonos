@@ -1,0 +1,43 @@
+# Despliegue en Render como Blueprint. Ver la sección "Despliegue" del README.
+services:
+  - type: web
+    name: lenga-bonos
+    runtime: node
+    plan: free
+    region: virginia # junto a MongoDB Atlas (us-east-1), como los proyectos anteriores
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: MONGODB_DB
+        value: bonos
+      # Render gratis bloquea los puertos SMTP: la demo guarda los mails en
+      # la base y los muestra en /bandeja.
+      - key: MAIL_TRANSPORT
+        value: outbox
+      - key: ADMIN_EMAILS
+        value: admin@demo.test
+      - key: JWT_SECRET
+        generateValue: true
+      # El cron de GitHub Actions lo manda para acreditar los pagos del día.
+      - key: CRON_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      # Documentos en un bucket S3 compatible. Si se dejan vacías, los
+      # archivos van a MongoDB y la demo funciona igual.
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false

@@ -1,0 +1,26 @@
+# Automatización de pagos: todos los días a las 10:00 de Buenos Aires
+# (13:00 UTC) acredita los cupones y amortizaciones que vencen ese día.
+# Necesita dos secretos del repositorio en GitHub:
+#   APP_URL      https://lenga-bonos.onrender.com (o la URL de la demo)
+#   CRON_SECRET  el mismo valor que la variable CRON_SECRET de Render
+# Se puede disparar a mano desde la pestaña Actions (workflow_dispatch).
+name: Pagos del día
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+jobs:
+  pagos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Acreditar pagos vencidos
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then echo "Faltan los secretos APP_URL y CRON_SECRET"; exit 0; fi
+          # Render gratis duerme: el primer pedido lo despierta (hasta un minuto).
+          curl --silent --max-time 90 "$APP_URL" > /dev/null || true
+          curl --fail --silent --show-error --max-time 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/pagos/procesar"
