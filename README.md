@@ -51,6 +51,15 @@ aparecen en la **bandeja de demo** (`/bandeja`).
 | Tests | **Jest** (lógica y flujos con la base en memoria) + **Playwright** (de punta a punta) |
 | Tipografía | Newsreader e Instrument Sans, servidas desde el propio sitio (licencia OFL) |
 
+## Arquitectura
+
+![Arquitectura de Lenga: el inversor y el administrador entran a una app Next.js 16 en Render, organizada en tres capas (páginas y rutas API, reglas de negocio y cálculo puro), que guarda su estado en MongoDB Atlas y los PDF en S3 o en MongoDB](docs/arquitectura.png)
+
+- **Páginas y rutas API**: el acceso es por enlace al email y `proxy.ts` protege las rutas. También expone `/api/pagos/procesar`, que usan el botón del admin y el workflow opcional de GitHub Actions.
+- **Reglas de negocio** (`lib/store`): libro de órdenes, cuenta de efectivo, pagos, alertas, documentos y mercado. Es la única capa que habla con la base.
+- **Cálculo puro** (`lib/finance`, `lib/allocation`): TIR, subasta por tasa y prorrateo. No toca la base de datos, por eso se prueba con tests unitarios sin infraestructura.
+- **Datos**: MongoDB Atlas guarda todo el estado, incluida la bandeja de correos de la demo. Los PDF van a S3 o RustFS si hay bucket y, si no, a MongoDB.
+
 ## Cómo funciona
 
 ```
